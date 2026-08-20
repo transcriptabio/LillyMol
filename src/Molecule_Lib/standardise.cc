@@ -382,7 +382,19 @@ Chemical_Standardisation::activate_all() {
   _transform_124_triazine.activate();
   _transform_enol_fused.activate();
   _transform_charged_non_organic.activate();
-  _transform_to_2_amino_pyridine.activate();
+  // TRANSCRIPTA LOCAL DIVERGENCE — remove to re-adopt upstream behavior.
+  //
+  // to2ap rewrites exocyclic N=C:[nH] to N-c:n. It changes the canonical
+  // form of 194 of the 67,913 compounds in our library. Dataform joins
+  // compounds to ChEMBL, PubChem and DrugCentral **on the SMILES string**,
+  // and each of those carries its own separately-pinned standardized
+  // artifact, so adopting this transformation in one source alone makes
+  // those compounds stop matching and silently lose their annotations.
+  //
+  // Keeping it off lets us take the rest of the upstream update with no
+  // chemistry change. Turn it back on as its own change, re-standardizing
+  // every SMILES-keyed source together.
+  // _transform_to_2_amino_pyridine.activate();
   _transform_oxo_pyrimidine.activate();
   _transform_indole_hydrogen.activate();
 
