@@ -20,6 +20,15 @@ build --enable_bzlmod
 # flags accumulate and the compiler honors the last -march, that config
 # overrides this line.
 build --copt=-march=x86-64-v3
+# -mno-bmi2 works around an Abseil/GCC interaction, not a portability
+# need: absl/container/internal/raw_hash_set.h includes <bmi2intrin.h>
+# directly when __BMI2__ is set, and GCC rejects that header unless
+# <x86gprintrin.h> pulled it in. Under -march=native on an AVX-512 host
+# the AVX-512 path includes <immintrin.h> first, which satisfies the
+# guard and hides the problem. Without AVX-512 the build fails with
+# 1000+ copies of 'Never use <bmi2intrin.h> directly'. Dropping BMI2
+# costs Abseil its PEXT/PDEP hash path and nothing else here.
+build --copt=-mno-bmi2
 build:native --copt=-march=native
 # https://groups.google.com/g/bazel-discuss/c/5cbRuLuTwNg
 build --per_file_copt=external/.*@-Wno-error=maybe-uninitialized
