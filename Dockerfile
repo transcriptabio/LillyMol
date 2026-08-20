@@ -22,11 +22,17 @@ COPY . ./LillyMol
 
 WORKDIR /LillyMol/src
 
+# BUILD_NATIVE=0 keeps build_linux.sh from adding
+# `--cxxopt=-march=native`, which would compile for whatever CPU happens
+# to run the image build. Binaries built that way die with SIGILL on any
+# older CPU — cloud CI workers without AVX-512, for instance. The
+# baseline ISA comes from src/.bazelrc instead.
 ENV LILLYMOL_HOME=/LillyMol \
     BUILD_DIR=Linux \
     BUILD_BDB=1 \
     BUILD_PYTHON=1 \
-    BUILD_GO=1
+    BUILD_GO=1 \
+    BUILD_NATIVE=0
 
 RUN ./build_linux.sh
 
