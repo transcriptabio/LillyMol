@@ -8,7 +8,19 @@ build --macos_minimum_os=10.15
 build --host_macos_minimum_os=10.15
 
 build --enable_bzlmod 
-build --copt=-march=native
+# Baseline ISA, not -march=native.
+#
+# `native` bakes in whatever the build machine happens to support, so an
+# image built on an AVX-512 workstation dies with SIGILL (exit 132) on a
+# CPU without it — Google Cloud Build E2 workers, for instance. x86-64-v3
+# is AVX2 + BMI2 + FMA + POPCNT, which every current x86 cloud instance
+# and workstation provides.
+#
+# Use `--config=native` to build for the local CPU instead. Because copt
+# flags accumulate and the compiler honors the last -march, that config
+# overrides this line.
+build --copt=-march=x86-64-v3
+build:native --copt=-march=native
 # https://groups.google.com/g/bazel-discuss/c/5cbRuLuTwNg
 build --per_file_copt=external/.*@-Wno-error=maybe-uninitialized
 
