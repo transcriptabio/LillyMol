@@ -22,11 +22,21 @@ COPY . ./LillyMol
 
 WORKDIR /LillyMol/src
 
+# BUILD_NATIVE=0 keeps build_linux.sh from adding -march=native, which
+# would target whatever CPU builds the image. The baseline ISA comes from
+# src/.bazelrc instead.
+#
+# BUILD_PYTHON is deliberately absent. The runtime image ships no Python
+# interpreter, so the bindings it builds could never be imported, and
+# build_linux.sh runs the nanobind test suite whose failure fails the
+# whole build. Note build_linux.sh tests `-v BUILD_PYTHON`, so the
+# variable has to be unset — BUILD_PYTHON=0 would still enable it.
+# BUILD_BDB is set explicitly because BUILD_PYTHON used to imply it.
 ENV LILLYMOL_HOME=/LillyMol \
     BUILD_DIR=Linux \
     BUILD_BDB=1 \
-    BUILD_PYTHON=1 \
-    BUILD_GO=1
+    BUILD_GO=1 \
+    BUILD_NATIVE=0
 
 RUN ./build_linux.sh
 
