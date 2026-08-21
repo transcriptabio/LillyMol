@@ -8,6 +8,18 @@ build --macos_minimum_os=10.15
 build --host_macos_minimum_os=10.15
 
 build --enable_bzlmod 
+
+# Target a fixed baseline rather than whatever built the tree. x86-64-v3
+# is AVX2 + BMI2 + FMA + POPCNT, which every current cloud instance and
+# workstation provides. Pair this with BUILD_NATIVE=0, which is what
+# keeps build_linux.sh from adding -march=native on top.
+build --copt=-march=x86-64-v3
+# Not a portability need. Abseil's raw_hash_set.h includes <bmi2intrin.h>
+# directly when __BMI2__ is set, and GCC rejects that header unless
+# <x86gprintrin.h> pulled it in first. An AVX-512 build hides this,
+# because that path includes <immintrin.h>. Costs Abseil its PEXT/PDEP
+# hash path and nothing else here.
+build --copt=-mno-bmi2
 # https://groups.google.com/g/bazel-discuss/c/5cbRuLuTwNg
 build --per_file_copt=external/.*@-Wno-error=maybe-uninitialized
 
