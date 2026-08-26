@@ -783,6 +783,17 @@ cc_test(
 )
 
 cc_test(
+    name = "mdl_test",
+    timeout = "short",
+    srcs = ["mdl_test.cc"],
+    deps = [
+        ":iwmolecule",
+        ":moleculeio",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
     name = "frag_test",
     timeout = "short",
     srcs = ["frag_test.cc"],

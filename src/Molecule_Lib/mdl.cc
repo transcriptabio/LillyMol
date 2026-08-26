@@ -2997,7 +2997,31 @@ MDL_File_Supporting_Material::set_mdl_name_in_m_tag(const const_IWSubstring& s) 
     _name_in_m_tag.resize_keep_storage(0);
   }
 
-  _name_in_m_tag << ' ' << s << ' ';
+  // The stored form is the tag surrounded by single blanks, so that
+  // readmdl.h can match it as a whole word with contains(). Normalise
+  // the argument before padding, which makes this setter idempotent and
+  // keeps an unset option genuinely empty.
+  //
+  // Both matter because rwmolecule.cc seeds each per-file object from
+  // the global one, passing the already-padded stored value back in:
+  //
+  //   set_mdl_name_in_m_tag(global->name_in_m_tag());
+  //
+  // Without the strip, "REG" became " REG " globally and "  REG  " per
+  // file, so -i IDM:REG matched only records with two blanks around the
+  // tag. Without the empty check, an unset option stored "  ", which is
+  // not empty, and every 'M  TAG payload' record contains a double
+  // blank -- so the branch fired on all of them and replaced the
+  // molecule name with the record.
+  const_IWSubstring tag(s);
+  tag.strip_leading_blanks();
+  tag.strip_trailing_blanks();
+
+  if (tag.empty()) {
+    return;
+  }
+
+  _name_in_m_tag << ' ' << tag << ' ';
 
   return;
 }
